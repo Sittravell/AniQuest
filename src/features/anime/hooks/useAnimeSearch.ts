@@ -4,7 +4,7 @@ import { Anime } from '@/features/anime/types';
 import { FetchApiClient } from '@/lib/api/client';
 
 // Singleton service instance
-const client = new FetchApiClient();
+const client = new FetchApiClient('https://api.jikan.moe/v4');
 // Note: In a real app we might inject this or use a context, 
 // but for this scope a module-level singleton is fine and testable via mocks.
 const animeService = new JikanService(client);

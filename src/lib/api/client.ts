@@ -1,13 +1,22 @@
 import { IApiClient, ApiResponse, ApiError, RateLimitError } from './types';
 
+import { RateLimiter } from './rate-limiter';
+
 export class FetchApiClient implements IApiClient {
     private baseUrl: string;
+    private rateLimiter: RateLimiter;
 
     constructor(baseUrl: string = '') {
         this.baseUrl = baseUrl;
+        // Jikan API Limit: 3 requests per second
+        this.rateLimiter = new RateLimiter(3, 1000);
     }
 
     async get<T>(endpoint: string, config?: RequestInit): Promise<ApiResponse<T>> {
+        return this.rateLimiter.add(() => this.executeWithRetry<T>(() => this.performRequest<T>(endpoint, config)));
+    }
+
+    private async performRequest<T>(endpoint: string, config?: RequestInit): Promise<ApiResponse<T>> {
         const url = `${this.baseUrl}${endpoint}`;
 
         try {
@@ -36,8 +45,19 @@ export class FetchApiClient implements IApiClient {
             if (error instanceof ApiError) {
                 throw error;
             }
-            // Handle network errors or other unexpected errors
             throw new ApiError(error instanceof Error ? error.message : 'Unknown Error', 500);
+        }
+    }
+
+    private async executeWithRetry<T>(fn: () => Promise<T>, retries = 3, delay = 1000): Promise<T> {
+        try {
+            return await fn();
+        } catch (error) {
+            if (retries > 0 && error instanceof RateLimitError) {
+                await new Promise(resolve => setTimeout(resolve, delay));
+                return this.executeWithRetry(fn, retries - 1, delay * 2);
+            }
+            throw error;
         }
     }
 }

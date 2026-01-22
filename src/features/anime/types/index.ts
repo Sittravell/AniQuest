@@ -6,6 +6,17 @@ export interface Anime {
     score: number;
 }
 
+export interface AnimeDetail extends Anime {
+    genres: string[];
+    rank: number;
+    popularity: number;
+    status: string;
+    aired: string; // Formatted string
+    trailerUrl?: string; // YouTube embed URL
+    rating: string;
+    episodes: number;
+}
+
 // Raw response from Jikan API
 export interface JikanAnimeResource {
     mal_id: number;
@@ -18,6 +29,15 @@ export interface JikanAnimeResource {
     };
     synopsis: string;
     score: number;
+    // Extended fields for details
+    genres: { name: string }[];
+    rank: number;
+    popularity: number;
+    status: string;
+    aired: { string: string };
+    trailer: { embed_url: string };
+    rating: string;
+    episodes: number;
 }
 
 export interface JikanResponse<T> {

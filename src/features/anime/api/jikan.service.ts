@@ -1,5 +1,5 @@
 import { IApiClient } from '@/lib/api/types';
-import { Anime } from '../types';
+import { Anime, AnimeDetail } from '../types';
 import { MemoryCache } from '@/lib/cache/memory-cache';
 import { JikanResponse, JikanAnimeResource } from '../types';
 
@@ -84,6 +84,38 @@ export class JikanService {
             // But my test expects errors to be thrown.
             throw error;
         }
+    }
+
+    async getAnimeById(id: number): Promise<AnimeDetail> {
+        const cacheKey = `anime:${id}`;
+        const cached = this.cache.get<AnimeDetail>(cacheKey);
+
+        if (cached) {
+            return cached;
+        }
+
+        const endpoint = `/anime/${id}/full`;
+        const response = await this.client.get<JikanResponse<JikanAnimeResource>>(endpoint);
+        const data = response.data.data;
+
+        const mapped: AnimeDetail = {
+            id: data.mal_id,
+            title: data.title,
+            imageUrl: data.images.jpg.large_image_url || data.images.jpg.image_url,
+            synopsis: data.synopsis,
+            score: data.score,
+            genres: data.genres.map(g => g.name),
+            rank: data.rank,
+            popularity: data.popularity,
+            status: data.status,
+            aired: data.aired.string,
+            trailerUrl: data.trailer.embed_url,
+            rating: data.rating,
+            episodes: data.episodes
+        };
+
+        this.cache.set(cacheKey, mapped, this.CACHE_TTL);
+        return mapped;
     }
 
     async searchAnimeWithPagination(query: string, page: number = 1): Promise<{ data: Anime[]; pagination: JikanResponse<any>['pagination'] }> {

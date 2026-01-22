@@ -24,19 +24,19 @@ jest.mock('react-virtualized-auto-sizer', () => {
 });
 
 jest.mock('react-window', () => {
-    const GridMockInner = ({ children, itemData, cellComponent, cellProps }: any) => {
+    const GridMockInner = ({ children, itemData, cellComponent, cellProps, ...props }: any) => {
         const Cell = children || cellComponent;
         const data = itemData || cellProps;
 
         return (
             <div data-testid="virtual-grid">
-                {(data?.items || []).map((item: any, index: number) => {
-                    const columnIndex = index % (data.columnCount || 1);
-                    const rowIndex = Math.floor(index / (data.columnCount || 1));
+                {Array.from({ length: (props.rowCount || 1) * (props.columnCount || 1) }).map((_, index) => {
+                    const columnIndex = index % (props.columnCount || 1);
+                    const rowIndex = Math.floor(index / (props.columnCount || 1));
 
                     if (Cell) {
                         return (
-                            <div key={item.id || index}>
+                            <div key={index}>
                                 <Cell
                                     columnIndex={columnIndex}
                                     rowIndex={rowIndex}
@@ -120,10 +120,12 @@ describe('AnimeList', () => {
                     items={mockAnime}
                     isLoading={false}
                     isError={false}
+                    hasNextPage={true}
                     isFetchingNextPage={true}
                 />
             );
-            expect(screen.getByText(/loading more/i)).toBeInTheDocument();
+            const skeletons = screen.getAllByTestId('anime-card-skeleton');
+            expect(skeletons.length).toBeGreaterThan(0);
         });
     });
 

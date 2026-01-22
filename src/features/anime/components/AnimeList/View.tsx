@@ -4,6 +4,8 @@ import { AutoSizer } from 'react-virtualized-auto-sizer';
 import { Anime } from '../../types';
 import { AnimeCard } from '../AnimeCard';
 
+import { AnimeCardSkeleton } from '../AnimeCardSkeleton';
+
 interface AnimeListProps {
     items: Anime[];
     isLoading: boolean;
@@ -23,8 +25,10 @@ export const AnimeList: React.FC<AnimeListProps> = ({
 }) => {
     if (isLoading) {
         return (
-            <div className="flex h-64 items-center justify-center p-8 text-xl text-gray-500" data-testid="list-loader">
-                Loading...
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 p-4 h-[800px] overflow-hidden">
+                {Array.from({ length: 15 }).map((_, i) => (
+                    <AnimeCardSkeleton key={i} />
+                ))}
             </div>
         );
     }
@@ -58,8 +62,11 @@ export const AnimeList: React.FC<AnimeListProps> = ({
         }, [rowIndex, rowCount, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
         // Virtualization might ask for cells out of bounds in the last row
+        // Or if we artificially increased item count for skeletons
         if (index >= items.length) {
-            return null;
+            // Only render skeleton if it's within our expected "loading" range
+            // (handled by rowCount calculation effectively, but good to be safe)
+            return <div style={style} className="p-2"><AnimeCardSkeleton /></div>;
         }
 
         const anime = items[index];
@@ -76,7 +83,9 @@ export const AnimeList: React.FC<AnimeListProps> = ({
                     if (height === undefined || width === undefined) return null;
 
                     const columnCount = Math.max(1, Math.floor(width / 250));
-                    const rowCount = Math.ceil(items.length / columnCount);
+                    // If we have a next page, add placeholders for a smooth loading experience
+                    const itemCount = hasNextPage ? items.length + columnCount : items.length;
+                    const rowCount = Math.ceil(itemCount / columnCount);
                     const columnWidth = width / columnCount;
                     const rowHeight = 450;
 
@@ -93,11 +102,6 @@ export const AnimeList: React.FC<AnimeListProps> = ({
                     );
                 }} />
             </div>
-            {isFetchingNextPage && (
-                <div className="flex justify-center p-4 text-gray-500 text-sm">
-                    Loading more...
-                </div>
-            )}
         </div>
     );
 };

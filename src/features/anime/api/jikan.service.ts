@@ -86,6 +86,32 @@ export class JikanService {
         }
     }
 
+    async searchAnimeWithPagination(query: string, page: number = 1): Promise<{ data: Anime[]; pagination: JikanResponse<any>['pagination'] }> {
+        const cacheKey = `search:v2:${query}:${page}`; // Distinct cache key
+        // Check cache
+        const cached = this.cache.get<{ data: Anime[]; pagination: JikanResponse<any>['pagination'] }>(cacheKey);
+        if (cached) return cached;
+
+        const params = new URLSearchParams({
+            q: query,
+            page: page.toString(),
+            sfw: 'true',
+            limit: '10'
+        });
+
+        const endpoint = `/anime?${params.toString()}`;
+        const response = await this.client.get<JikanResponse<JikanAnimeResource[]>>(endpoint);
+
+        const data = response.data.data || [];
+        const mapped = data.map(this.mapToEntity);
+        const pagination = response.data.pagination;
+
+        const result = { data: mapped, pagination };
+        this.cache.set(cacheKey, result, this.CACHE_TTL);
+
+        return result;
+    }
+
     private mapToEntity(resource: JikanAnimeResource): Anime {
         return {
             id: resource.mal_id,

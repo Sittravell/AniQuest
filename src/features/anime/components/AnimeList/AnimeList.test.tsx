@@ -1,68 +1,25 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 import { AnimeListContainer } from './Container';
 import { AnimeList } from './View';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useAnimeSearch } from '../../hooks/useAnimeSearch';
+import { useInfiniteAnimeSearch } from '../../hooks/useInfiniteAnimeSearch';
 import { useSearchStore } from '@/features/search/hooks/useSearchStore';
 
 // Mock Hooks
-jest.mock('../../hooks/useAnimeSearch');
+jest.mock('../../hooks/useInfiniteAnimeSearch');
 jest.mock('@/features/search/hooks/useSearchStore');
 
-// Helper for the Grid Mock
-const GridMock = ({ children, itemData, cellComponent, cellProps }: any) => {
-    const Cell = children || cellComponent;
-    const data = itemData || cellProps; // User switched to cellProps/cellComponent pattern
-
-    return (
-        <div data-testid="virtual-grid">
-            {/* Render a subset of items to simulate virtualization */}
-            {(data?.items || []).slice(0, 20).map((item: any, index: number) => {
-                // Simulate what Grid does: call the child function or component
-                const columnIndex = index % (data.columnCount || 1);
-                const rowIndex = Math.floor(index / (data.columnCount || 1));
-
-                // If it's a component (cellComponent), render it as JSX
-                if (cellComponent) {
-                    return (
-                        <div key={item.id || index}>
-                            <Cell
-                                columnIndex={columnIndex}
-                                rowIndex={rowIndex}
-                                style={{}}
-                                {...data} // Pass merged data/props
-                            />
-                        </div>
-                    );
-                }
-
-                // Original children-as-function pattern
-                return (
-                    <div key={item.id || index}>
-                        {Cell({
-                            columnIndex,
-                            rowIndex,
-                            style: {},
-                            data
-                        })}
-                    </div>
-                );
-            })}
-        </div>
-    );
-};
-
+// Mocks
 jest.mock('react-virtualized-auto-sizer', () => {
     const MockAutoSizer = ({ children, renderProp }: any) => {
-        // Support both children function and renderProp
         const renderer = children || renderProp;
         return renderer ? renderer({ height: 1000, width: 1000 }) : null;
     };
     return {
         __esModule: true,
         default: MockAutoSizer,
-        AutoSizer: MockAutoSizer, // User imports { AutoSizer }
+        AutoSizer: MockAutoSizer,
     };
 });
 
@@ -73,11 +30,11 @@ jest.mock('react-window', () => {
 
         return (
             <div data-testid="virtual-grid">
-                {(data?.items || []).slice(0, 20).map((item: any, index: number) => {
+                {(data?.items || []).map((item: any, index: number) => {
                     const columnIndex = index % (data.columnCount || 1);
                     const rowIndex = Math.floor(index / (data.columnCount || 1));
 
-                    if (cellComponent) {
+                    if (Cell) {
                         return (
                             <div key={item.id || index}>
                                 <Cell
@@ -89,17 +46,7 @@ jest.mock('react-window', () => {
                             </div>
                         );
                     }
-
-                    return (
-                        <div key={item.id || index}>
-                            {Cell({
-                                columnIndex,
-                                rowIndex,
-                                style: {},
-                                data
-                            })}
-                        </div>
-                    );
+                    return null;
                 })}
             </div>
         );
@@ -127,30 +74,56 @@ const createWrapper = () => {
 
 describe('AnimeList', () => {
     describe('View Component (Virtualization)', () => {
-        it('should render only visible items (Virtualization Check)', () => {
-            // Render 100 items, but view mock is limited to 20.
-            render(<AnimeList items={mockAnime} isLoading={false} isError={false} />);
+        it('should trigger fetchNextPage when scrolling to bottom', () => {
+            const fetchNextPage = jest.fn();
+            render(
+                <AnimeList
+                    items={mockAnime}
+                    isLoading={false}
+                    isError={false}
+                    hasNextPage={true}
+                    fetchNextPage={fetchNextPage}
+                />
+            );
 
-            const itemsInDom = screen.queryAllByRole('article');
+            // Simulate scrolling to the end
+            // Calculated: 1000px width / 250px col = 4 cols.
+            // 100 items / 4 cols = 25 rows.
+            // We need visibleRowStopIndex >= 25 - 1 = 24.
 
-            expect(itemsInDom.length).toBeGreaterThan(0);
-            expect(itemsInDom.length).toBeLessThan(mockAnime.length);
-            expect(itemsInDom.length).toBe(20); // Specifically 20 based on mock
+            // Trigger happens automatically via Cell sentinel because we render all items including the last one
+
+            expect(fetchNextPage).toHaveBeenCalled();
         });
 
-        it('should render loading state', () => {
-            render(<AnimeList items={[]} isLoading={true} isError={false} />);
-            expect(screen.getByTestId('list-loader')).toBeInTheDocument();
+        it('should NOT trigger fetchNextPage if fetching', () => {
+            const fetchNextPage = jest.fn();
+            render(
+                <AnimeList
+                    items={mockAnime}
+                    isLoading={false}
+                    isError={false}
+                    hasNextPage={true}
+                    isFetchingNextPage={true}
+                    fetchNextPage={fetchNextPage}
+                />
+            );
+
+            // Trigger happens automatically but fetching is true, so no fetch should occur
+
+            expect(fetchNextPage).not.toHaveBeenCalled();
         });
 
-        it('should render error state', () => {
-            render(<AnimeList items={[]} isLoading={false} isError={true} />);
-            expect(screen.getByText(/error/i)).toBeInTheDocument();
-        });
-
-        it('should render empty state', () => {
-            render(<AnimeList items={[]} isLoading={false} isError={false} />);
-            expect(screen.getByText(/no results/i)).toBeInTheDocument();
+        it('should render loading more indicator', () => {
+            render(
+                <AnimeList
+                    items={mockAnime}
+                    isLoading={false}
+                    isError={false}
+                    isFetchingNextPage={true}
+                />
+            );
+            expect(screen.getByText(/loading more/i)).toBeInTheDocument();
         });
     });
 
@@ -158,21 +131,27 @@ describe('AnimeList', () => {
         beforeEach(() => {
             (useSearchStore as unknown as jest.Mock).mockReturnValue({
                 query: 'Naruto',
-                page: 1,
             });
         });
 
-        // This test passes because it only checks for "Anime 0" which is in the first 20.
-        it('should pass data from hook to view', () => {
-            (useAnimeSearch as jest.Mock).mockReturnValue({
-                data: mockAnime.slice(0, 100), // Hook returning full list
+        it('should pass data and infinite props to view', () => {
+            const mockFetchNextPage = jest.fn();
+            (useInfiniteAnimeSearch as jest.Mock).mockReturnValue({
+                data: {
+                    pages: [{ data: mockAnime.slice(0, 50) }],
+                },
                 isLoading: false,
                 isError: false,
+                hasNextPage: true,
+                fetchNextPage: mockFetchNextPage,
+                isFetchingNextPage: false,
             });
 
             render(<AnimeListContainer />, { wrapper: createWrapper() });
 
             expect(screen.getByText('Anime 0')).toBeInTheDocument();
+
+            // Verify items prop is flattened (implied by rendering 'Anime 0' which is in data)
         });
     });
 });

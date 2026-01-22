@@ -24,6 +24,7 @@ describe('JikanService', () => {
         pagination: {
             last_visible_page: 1,
             has_next_page: false,
+            current_page: 1,
         },
     };
 
@@ -122,6 +123,39 @@ describe('JikanService', () => {
             await service.searchAnime('Naruto', 2);
 
             expect(mockClient.get).toHaveBeenCalledTimes(2);
+        });
+    });
+
+    describe('searchAnimeWithPagination', () => {
+        it('should return data and pagination info', async () => {
+            const query = 'Naruto';
+            const mockResponse = {
+                data: [
+                    {
+                        mal_id: 1,
+                        title: 'Naruto',
+                        images: { jpg: { large_image_url: 'url' } },
+                        synopsis: 'Synopsis',
+                        score: 8.0,
+                    },
+                ],
+                pagination: {
+                    last_visible_page: 5,
+                    has_next_page: true,
+                },
+            };
+
+            // Setup mock to return the full response structure
+            (mockClient.get as jest.Mock).mockResolvedValue({
+                data: mockResponse,
+                status: 200
+            });
+
+            const result = await service.searchAnimeWithPagination(query, 1);
+
+            expect(result.data).toHaveLength(1);
+            expect(result.pagination.has_next_page).toBe(true);
+            expect(result.pagination.last_visible_page).toBe(5);
         });
     });
 });

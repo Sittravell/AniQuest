@@ -1,6 +1,8 @@
 import React from 'react';
 import { AnimeDetail } from '../types';
+
 import { ProgressiveImage } from './ProgressiveImage';
+import { FavoriteButton } from '@/features/favorites/components/FavoriteButton';
 
 interface AnimeDetailViewProps {
     anime: AnimeDetail;
@@ -50,9 +52,12 @@ export const AnimeDetailView: React.FC<AnimeDetailViewProps> = ({ anime }) => {
 
                 {/* Right Column: Info & Synopsis */}
                 <div className="md:col-span-2 space-y-6">
-                    <div>
-                        <h1 className="text-4xl font-bold mb-2">{anime.title}</h1>
-                        <p className="text-gray-500 text-lg">{anime.aired}</p>
+                    <div className="flex justify-between items-start">
+                        <div>
+                            <h1 className="text-4xl font-bold mb-2">{anime.title}</h1>
+                            <p className="text-gray-500 text-lg">{anime.aired}</p>
+                        </div>
+                        <FavoriteButton anime={anime} iconSize={32} className="p-3 bg-gray-100 dark:bg-gray-800" />
                     </div>
 
                     <div className="flex flex-wrap gap-2">

@@ -13,7 +13,7 @@ export class FetchApiClient implements IApiClient {
     }
 
     async get<T>(endpoint: string, config?: RequestInit): Promise<ApiResponse<T>> {
-        return this.rateLimiter.add(() => this.executeWithRetry<T>(() => this.performRequest<T>(endpoint, config)));
+        return this.rateLimiter.add(() => this.executeWithRetry<ApiResponse<T>>(() => this.performRequest<T>(endpoint, config)));
     }
 
     private async performRequest<T>(endpoint: string, config?: RequestInit): Promise<ApiResponse<T>> {

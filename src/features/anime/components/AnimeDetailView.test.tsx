@@ -24,11 +24,16 @@ describe('AnimeDetailView', () => {
 
         expect(screen.getByText('Cowboy Bebop')).toBeInTheDocument();
         expect(screen.getByText('Space cowboys.')).toBeInTheDocument();
-        expect(screen.getByText('Score: 9.8')).toBeInTheDocument();
-        expect(screen.getByText('Rank: #1')).toBeInTheDocument();
-        expect(screen.getByText('Popularity: #5')).toBeInTheDocument();
-        expect(screen.getByText('Status: Finished Airing')).toBeInTheDocument();
-        expect(screen.getByText('Action, Sci-Fi')).toBeInTheDocument();
+        expect(screen.getByText('Score')).toBeInTheDocument();
+        expect(screen.getByText('9.8')).toBeInTheDocument();
+        expect(screen.getByText('Rank')).toBeInTheDocument();
+        expect(screen.getByText('#1')).toBeInTheDocument();
+        expect(screen.getByText('Popularity')).toBeInTheDocument();
+        expect(screen.getByText('#5')).toBeInTheDocument();
+        expect(screen.getByText('Status')).toBeInTheDocument();
+        expect(screen.getByText('Finished Airing')).toBeInTheDocument();
+        expect(screen.getByText('Action')).toBeInTheDocument();
+        expect(screen.getByText('Sci-Fi')).toBeInTheDocument();
         expect(screen.getByRole('img', { name: 'Cowboy Bebop' })).toHaveAttribute('src', 'bebop.jpg');
     });
 

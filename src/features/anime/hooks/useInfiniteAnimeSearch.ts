@@ -1,18 +1,18 @@
 import { useInfiniteQuery, InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
 import { animeService } from '@/features/anime/api/services';
-import { Anime } from '@/features/anime/types';
+import { Anime, AnimeFilters } from '@/features/anime/types';
 import { JikanResponse } from '../types';
 
 type AnimePage = {
     data: Anime[];
-    pagination: JikanResponse<any>['pagination'];
+    pagination: JikanResponse<unknown>['pagination'];
 };
 
-export const useInfiniteAnimeSearch = (query: string): UseInfiniteQueryResult<InfiniteData<AnimePage>, Error> => {
+export const useInfiniteAnimeSearch = (query: string, filters?: AnimeFilters): UseInfiniteQueryResult<InfiniteData<AnimePage>, Error> => {
     return useInfiniteQuery({
-        queryKey: ['anime', 'infinite', query], // Distinct key from 'anime' simple search
+        queryKey: ['anime', 'infinite', query, filters], // Distinct key from 'anime' simple search
         queryFn: async ({ pageParam = 1 }: { pageParam?: number }) => {
-            return animeService.searchAnimeWithPagination(query, pageParam);
+            return animeService.searchAnimeWithPagination(query, pageParam, filters);
         },
         initialPageParam: 1,
         getNextPageParam: (lastPage) => {

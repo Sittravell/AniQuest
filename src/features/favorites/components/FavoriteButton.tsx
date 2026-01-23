@@ -25,7 +25,7 @@ export const FavoriteButton: React.FC<FavoriteButtonProps> = ({ anime, className
         <button
             onClick={handleClick}
             className={cn(
-                "p-2 rounded-full transition-all duration-300 transform active:scale-90 hover:bg-black/10 focus:outline-none",
+                "p-1 rounded-full transition-all duration-300 transform active:scale-90 hover:bg-black/10 focus:outline-none",
                 className
             )}
             title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}

@@ -9,7 +9,7 @@ import { Anime } from '../../types';
 const EMPTY_LIST: Anime[] = [];
 
 export const AnimeListContainer: React.FC = () => {
-    const { query } = useSearchStore();
+    const { query, filters } = useSearchStore();
 
     // Fetch data using infinite query
     const {
@@ -19,8 +19,9 @@ export const AnimeListContainer: React.FC = () => {
         fetchNextPage,
         hasNextPage,
         isFetchingNextPage,
-        fetchStatus
-    } = useInfiniteAnimeSearch(query);
+        fetchStatus,
+        error
+    } = useInfiniteAnimeSearch(query, filters);
 
     // Flatten pages into a single items array
     const items = data?.pages.flatMap((page) => page.data) || EMPTY_LIST;
@@ -39,6 +40,7 @@ export const AnimeListContainer: React.FC = () => {
                 hasNextPage={hasNextPage}
                 isFetchingNextPage={isFetchingNextPage}
                 fetchNextPage={fetchNextPage}
+                error={error}
             />
         </div>
     );

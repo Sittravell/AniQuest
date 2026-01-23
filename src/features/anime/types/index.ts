@@ -4,6 +4,9 @@ export interface Anime {
     imageUrl: string;
     synopsis: string;
     score: number;
+    status: string;
+    type: string;
+    year: number | null;
 }
 
 export interface AnimeDetail extends Anime {
@@ -15,6 +18,15 @@ export interface AnimeDetail extends Anime {
     trailerUrl?: string; // YouTube embed URL
     rating: string;
     episodes: number;
+}
+
+export interface AnimeFilters {
+    type?: 'tv' | 'movie' | 'ova' | 'special' | 'ona' | 'music';
+    status?: 'airing' | 'complete' | 'upcoming';
+    rating?: 'g' | 'pg' | 'pg13' | 'r17' | 'r' | 'rx';
+    order_by?: 'popularity' | 'score' | 'title' | 'start_date' | 'end_date' | 'episodes';
+    sort?: 'desc' | 'asc';
+    genres?: string;
 }
 
 // Raw response from Jikan API
@@ -38,6 +50,8 @@ export interface JikanAnimeResource {
     trailer: { embed_url: string };
     rating: string;
     episodes: number;
+    type: string;
+    year: number;
 }
 
 export interface JikanResponse<T> {

@@ -5,7 +5,7 @@ import { useFavoritesStore } from '../store/useFavoritesStore';
 import { AnimeCard } from '@/features/anime/components/AnimeCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
-import { AnimeDetailContainer } from '@/features/anime/components/AnimeDetailContainer';
+
 
 export const FavoritesView = () => {
     const { items, isLoading, loadFavorites } = useFavoritesStore();
@@ -42,7 +42,7 @@ export const FavoritesView = () => {
                     Start exploring and add some anime to your collection! They will appear here even when you are offline.
                 </p>
                 <Link
-                    href="/anime"
+                    href="/"
                     className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors duration-300"
                 >
                     Explore Anime

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, waitFor } from '@testing-library/react';
 import { AnimeListContainer } from './Container';
 import { AnimeList } from './View';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -74,8 +74,12 @@ const createWrapper = () => {
 
 describe('AnimeList', () => {
     describe('View Component (Virtualization)', () => {
-        it('should trigger fetchNextPage when scrolling to bottom', () => {
+        it('should trigger fetchNextPage when scrolling to bottom', async () => {
             const fetchNextPage = jest.fn();
+            (useSearchStore as unknown as jest.Mock).mockReturnValue({
+                query: 'Naruto',
+                filters: {},
+            });
             render(
                 <AnimeList
                     items={mockAnime}
@@ -93,11 +97,17 @@ describe('AnimeList', () => {
 
             // Trigger happens automatically via Cell sentinel because we render all items including the last one
 
-            expect(fetchNextPage).toHaveBeenCalled();
+            await waitFor(() => {
+                expect(fetchNextPage).toHaveBeenCalled();
+            });
         });
 
         it('should NOT trigger fetchNextPage if fetching', () => {
             const fetchNextPage = jest.fn();
+            (useSearchStore as unknown as jest.Mock).mockReturnValue({
+                query: 'Naruto',
+                filters: {},
+            });
             render(
                 <AnimeList
                     items={mockAnime}
@@ -115,6 +125,10 @@ describe('AnimeList', () => {
         });
 
         it('should render loading more indicator', () => {
+            (useSearchStore as unknown as jest.Mock).mockReturnValue({
+                query: 'Naruto',
+                filters: {},
+            });
             render(
                 <AnimeList
                     items={mockAnime}
@@ -133,6 +147,7 @@ describe('AnimeList', () => {
         beforeEach(() => {
             (useSearchStore as unknown as jest.Mock).mockReturnValue({
                 query: 'Naruto',
+                filters: {},
             });
         });
 

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "analyze": "cross-env ANALYZE=true next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test": "jest",
@@ -13,6 +14,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.19",
+    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "next": "16.1.4",
     "react": "19.2.3",
@@ -23,6 +25,7 @@
     "zustand": "^5.0.10"
   },
   "devDependencies": {
+    "@next/bundle-analyzer": "^16.1.4",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
@@ -33,6 +36,7 @@
     "@types/react-dom": "^19",
     "@types/react-virtualized-auto-sizer": "^1.0.4",
     "@types/react-window": "^1.8.8",
+    "cross-env": "^10.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.1.4",
     "husky": "^9.1.7",

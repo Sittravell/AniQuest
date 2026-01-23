@@ -17,6 +17,16 @@ describe('JikanService', () => {
                 large_image_url: 'http://example.com/large.jpg',
             },
         },
+        genres: [],
+        rank: 1,
+        popularity: 100,
+        status: 'Finished Airing',
+        aired: { string: '2002-2007' },
+        trailer: { embed_url: '' },
+        rating: 'PG-13',
+        episodes: 220,
+        type: 'TV',
+        year: 2002
     };
 
     const mockApiResponse: JikanResponse<JikanAnimeResource[]> = {
@@ -156,6 +166,18 @@ describe('JikanService', () => {
             expect(result.data).toHaveLength(1);
             expect(result.pagination.has_next_page).toBe(true);
             expect(result.pagination.last_visible_page).toBe(5);
+        });
+
+        it('should include genre filter in params', async () => {
+            const query = '';
+            const mockResponse = { data: [], pagination: {} };
+            (mockClient.get as jest.Mock).mockResolvedValue({ data: mockResponse, status: 200 });
+
+            await service.searchAnimeWithPagination(query, 1, { genres: '1' });
+
+            expect(mockClient.get).toHaveBeenCalledWith(
+                expect.stringContaining('genres=1')
+            );
         });
     });
 });

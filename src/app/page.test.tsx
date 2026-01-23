@@ -9,7 +9,7 @@ jest.mock('@/features/anime/components/AnimeList/Container', () => ({
 describe('Home Page', () => {
   it('renders the main heading', () => {
     render(<Page />);
-    const heading = screen.getByRole('heading', { level: 1, name: /anime explore/i });
+    const heading = screen.getByRole('heading', { level: 1, name: /AniQuest/i });
     expect(heading).toBeInTheDocument();
   });
 

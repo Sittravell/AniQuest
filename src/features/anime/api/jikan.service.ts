@@ -1,5 +1,5 @@
 import { IApiClient } from '@/lib/api/types';
-import { Anime, AnimeDetail } from '../types';
+import { Anime, AnimeDetail, AnimeFilters } from '../types';
 import { MemoryCache } from '@/lib/cache/memory-cache';
 import { JikanResponse, JikanAnimeResource } from '../types';
 
@@ -111,17 +111,19 @@ export class JikanService {
             aired: data.aired.string,
             trailerUrl: data.trailer.embed_url,
             rating: data.rating,
-            episodes: data.episodes
+            episodes: data.episodes,
+            type: data.type,
+            year: data.year
         };
 
         this.cache.set(cacheKey, mapped, this.CACHE_TTL);
         return mapped;
     }
 
-    async searchAnimeWithPagination(query: string, page: number = 1): Promise<{ data: Anime[]; pagination: JikanResponse<any>['pagination'] }> {
-        const cacheKey = `search:v2:${query}:${page}`; // Distinct cache key
+    async searchAnimeWithPagination(query: string, page: number = 1, filters?: AnimeFilters): Promise<{ data: Anime[]; pagination: JikanResponse<unknown>['pagination'] }> {
+        const cacheKey = `search:v2:${query}:${page}:${JSON.stringify(filters || {})}`;
         // Check cache
-        const cached = this.cache.get<{ data: Anime[]; pagination: JikanResponse<any>['pagination'] }>(cacheKey);
+        const cached = this.cache.get<{ data: Anime[]; pagination: JikanResponse<unknown>['pagination'] }>(cacheKey);
         if (cached) return cached;
 
         const params = new URLSearchParams({
@@ -130,6 +132,15 @@ export class JikanService {
             sfw: 'true',
             limit: '10'
         });
+
+        if (filters) {
+            if (filters.type) params.append('type', filters.type);
+            if (filters.status) params.append('status', filters.status);
+            if (filters.rating) params.append('rating', filters.rating);
+            if (filters.order_by) params.append('order_by', filters.order_by);
+            if (filters.sort) params.append('sort', filters.sort);
+            if (filters.genres) params.append('genres', filters.genres);
+        }
 
         const endpoint = `/anime?${params.toString()}`;
         const response = await this.client.get<JikanResponse<JikanAnimeResource[]>>(endpoint);
@@ -151,6 +162,9 @@ export class JikanService {
             imageUrl: resource.images.jpg.large_image_url || resource.images.jpg.image_url,
             synopsis: resource.synopsis,
             score: resource.score,
+            status: resource.status,
+            type: resource.type,
+            year: resource.year,
         };
     }
 }

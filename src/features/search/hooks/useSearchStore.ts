@@ -25,7 +25,7 @@ export const useSearchStore = create<SearchState>()(
             setQuery: (query) => set({ query, page: 1 }),
             setFilters: (filters) => set((state) => ({
                 filters: { ...state.filters, ...filters },
-                page: 1 // Also reset page on filter change usually
+                page: 1
             })),
             setViewMode: (viewMode) => set({ viewMode }),
             setPage: (page) => set({ page }),
@@ -34,12 +34,7 @@ export const useSearchStore = create<SearchState>()(
         }),
         {
             name: 'search-storage',
-            partialize: (state) => ({ viewMode: state.viewMode }), // Only persist viewMode as per test implying?
-            // Actually test just checks if viewMode is persisted. If I persist everything it's fine too.
-            // But usually we don't persist query/filters across reloads for search store unless specified.
-            // The test checks 'saved' contains "viewMode":"list".
-            // If I persist partial, I should check if test allows it.
-            // "should persist viewMode..." implies it's the main thing.
+            partialize: (state) => ({ viewMode: state.viewMode }),
         }
     )
 );

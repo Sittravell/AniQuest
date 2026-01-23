@@ -8,7 +8,6 @@ export class FetchApiClient implements IApiClient {
 
     constructor(baseUrl: string = '') {
         this.baseUrl = baseUrl;
-        // Jikan API Limit: 3 requests per second
         this.rateLimiter = new RateLimiter(3, 1000);
     }
 

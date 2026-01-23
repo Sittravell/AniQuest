@@ -1,7 +1,6 @@
 import { FetchApiClient } from '@/lib/api/client';
 import { JikanService } from './jikan.service';
 
-// Centralized service configuration
 const isServer = typeof window === 'undefined';
 const baseUrl = isServer ? 'https://api.jikan.moe/v4' : '/api/jikan';
 

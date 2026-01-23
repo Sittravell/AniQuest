@@ -9,14 +9,9 @@ export default function QueryProvider({ children }: { children: ReactNode }) {
             new QueryClient({
                 defaultOptions: {
                     queries: {
-                        // Global default staleTime
-                        // - Data is considered fresh for 1 minute
                         staleTime: 60 * 1000,
-                        // Garbage collection time
                         gcTime: 5 * 60 * 1000,
-                        // Retry failed requests once before showing error
                         retry: 1,
-                        // Refetch on window focus is generally good for UX, keep default (true)
                     },
                 },
             })

@@ -51,7 +51,7 @@ describe('JikanService', () => {
 
             await service.searchAnime('Naruto');
 
-            // Now includes limit=10 and page=1
+
             expect(mockClient.get).toHaveBeenCalledWith(
                 expect.stringContaining('q=Naruto')
             );
@@ -85,9 +85,12 @@ describe('JikanService', () => {
             expect(result[0]).toEqual({
                 id: 1,
                 title: 'Naruto',
-                imageUrl: 'http://example.com/large.jpg', // logic prefers large
+                imageUrl: 'http://example.com/large.jpg',
                 synopsis: 'Ninja anime',
                 score: 8.0,
+                status: 'Finished Airing',
+                type: 'TV',
+                year: 2002,
             });
         });
 
@@ -105,7 +108,7 @@ describe('JikanService', () => {
         });
 
         it('should return empty array when no results', async () => {
-            // Jikan structure for empty is usually empty data array
+
             mockClient.get.mockResolvedValue({
                 data: { data: [], pagination: { has_next_page: false, last_visible_page: 0 } },
                 status: 200,
@@ -118,9 +121,8 @@ describe('JikanService', () => {
         it('should cache results for the same query', async () => {
             mockClient.get.mockResolvedValue({ data: mockApiResponse, status: 200 });
 
-            // First call
+
             await service.searchAnime('Naruto');
-            // Second call (should hit cache)
             await service.searchAnime('Naruto');
 
             expect(mockClient.get).toHaveBeenCalledTimes(1);
@@ -155,7 +157,7 @@ describe('JikanService', () => {
                 },
             };
 
-            // Setup mock to return the full response structure
+
             (mockClient.get as jest.Mock).mockResolvedValue({
                 data: mockResponse,
                 status: 200

@@ -10,7 +10,7 @@ type AnimePage = {
 
 export const useInfiniteAnimeSearch = (query: string, filters?: AnimeFilters): UseInfiniteQueryResult<InfiniteData<AnimePage>, Error> => {
     return useInfiniteQuery({
-        queryKey: ['anime', 'infinite', query, filters], // Distinct key from 'anime' simple search
+        queryKey: ['anime', 'infinite', query, filters],
         queryFn: async ({ pageParam = 1 }: { pageParam?: number }) => {
             return animeService.searchAnimeWithPagination(query, pageParam, filters);
         },
@@ -22,6 +22,6 @@ export const useInfiniteAnimeSearch = (query: string, filters?: AnimeFilters): U
             return undefined;
         },
         enabled: !!query,
-        staleTime: 1000 * 60 * 5, // 5 minutes
+        staleTime: 1000 * 60 * 5,
     });
 };

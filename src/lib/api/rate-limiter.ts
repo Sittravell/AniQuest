@@ -5,7 +5,6 @@ export class RateLimiter {
     private minInterval: number;
 
     constructor(maxRequests: number, perMilliseconds: number) {
-        // Calculate minimum gap between requests to uniformly distribute them
         this.minInterval = perMilliseconds / maxRequests;
     }
 
@@ -44,14 +43,6 @@ export class RateLimiter {
             const task = this.queue.shift();
             if (task) {
                 this.lastRequestTime = Date.now();
-                // We don't await the task itself to block the timer logic, 
-                // but we might want sequential execution? 
-                // The requirement is rate limiting strictly. 
-                // Using 'await task()' blocks the queue until completion, which is safer for strict serial execution.
-                // However, rate limiting usually applies to *dispatching*.
-                // Jikan: "3 requests per second". 
-                // Dispatching them spaced out is correct. We don't need to wait for response to start next timer.
-                // BUT, to keep `processQueue` simple and linear:
                 task();
             }
         }
